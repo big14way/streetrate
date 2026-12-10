@@ -9,7 +9,6 @@ import Sources from '@/components/Sources'
 import Trust from '@/components/Trust'
 import Faq from '@/components/Faq'
 import Closing from '@/components/Closing'
-import StreetRate from '@/components/StreetRate'
 
 export default function Home() {
   return (
@@ -26,10 +25,6 @@ export default function Home() {
         <Trust />
         <Faq />
       </main>
-      {/* Sections not yet moved to the new design. */}
-      <div className="bg-white">
-        <StreetRate />
-      </div>
       <Closing />
     </DataProvider>
   )
