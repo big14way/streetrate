@@ -4,7 +4,9 @@ Street Rate tells a Nigerian paid in USDC what the money is worth at the rate th
 
 **Try it: https://streetratehq.vercel.app** (no sign-up, nothing to connect)
 
-Built for Long Tail, the Coingecko API hackathon on Solana (Consumer Apps track).
+Built for Long Tail, the Coingecko API hackathon on Solana (Consumer Apps track). New project: the first commit is from 10 Dec 2026.
+
+Most wallet apps and naira checkouts convert at the listed price. Street Rate converts at what a Nigerian exchange is quoting right now, shows both numbers, and says where each one came from.
 
 ![The top of the page: the listed price and the exchange rate side by side](docs/screenshots/hero.jpg)
 
@@ -40,7 +42,26 @@ Both numbers are already in the Coingecko API. Street Rate puts them side by sid
 
 ![The board of listed price against exchange rate for every currency](docs/screenshots/board.jpg)
 
-## Run it
+## Try it (no key, no wallet, about two minutes)
+
+Open https://streetratehq.vercel.app.
+
+1. Read the headline. You see two naira prices for one dollar: "Listed at" (Coingecko's price) and "Sells for" (a Nigerian exchange, from Coingecko's exchange tickers), a few percent apart.
+2. In the card "See a wallet in naira", press "Try an example wallet". After a few seconds you see each token the wallet holds and two totals: what wallet apps show, and what it sells for.
+3. In the card "Ask for naira, get paid in USDC", leave ₦150,000, paste any Solana address (the example wallet is `vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg`) and press "Make request". You see a QR code, a `solana:` link and a USDC amount of about 100, with the label "Awaiting payment".
+4. In the calculator, change the currency to INR. You see the same kind of gap for the rupee.
+5. Or from a terminal, with nothing installed but curl:
+
+```sh
+curl -s "https://streetratehq.vercel.app/api/rates?currency=NGN"
+# You see the numbers behind the headline, for example:
+# {"currency":"NGN","headline":1367.1,"street":1494.38,"gapPct":9.31,"quotes":[{"exchange":"Luno","source":"coingecko",...},...]}
+
+curl -s "https://streetratehq.vercel.app/api/wallet?address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&currency=NGN"
+# You see the wallet's holdings read from Solana mainnet, each with a price from Coingecko, and totalUsd.
+```
+
+## Run it locally
 
 Needs Node 20.9 or newer and a Coingecko API key.
 
@@ -57,7 +78,6 @@ Things to try:
 - Put your own address in the request card, press "Make request" and scan the QR code with a Solana wallet.
 - Change the amount and the currency in the calculator.
 
-The same steps work on the live site.
 
 To rebuild the list of local exchanges from Coingecko's ticker data:
 
@@ -87,13 +107,45 @@ Stated on the page next to each number:
 - Coingecko's data has one Nigerian exchange with a naira pair (Luno). Quidax's public ticker and Bybit's P2P listings (the middle of the ten best offers to buy USDT) are shown beside it as second opinions. They are not used in the rate.
 - Coingecko has no per-exchange price history, so the exchange line on the 90-day chart is Quidax's daily close from its public API.
 
-## Solana
+## How Solana is used
 
 - **Wallet read** (`lib/solana.ts`): SOL balance and every SPL and Token-2022 account for an address, over mainnet RPC.
 - **Payment request**: a Solana Pay transfer request in USDC with a one-time reference key, built in the browser.
 - **Payment check** (`/api/payment`): finds the transaction that carries the reference key, reads it, and compares the USDC that reached the recipient with the amount asked for.
 
 The app never holds funds or keys.
+
+## What ran where
+
+| Claim | Where it ran | How to check |
+|---|---|---|
+| Listed price and exchange rate, live | Coingecko Pro API, from the deployed site | `GET /api/rates?currency=NGN` on the live site |
+| 24 currencies compared | Coingecko Pro API | `GET /api/world` on the live site; `data/local-exchanges.json` is the scan result |
+| 90 days of the gap | Coingecko market chart and Quidax daily closes | `GET /api/history?currency=NGN` |
+| Wallet read and pricing | Solana mainnet RPC and Coingecko onchain data | `GET /api/wallet?address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&currency=NGN` |
+| Payment check reads the real amount | Solana mainnet | The check was run against an existing mainnet transfer of 14.31 USDC to the example wallet ([transaction](https://solscan.io/tx/4Nffj4YCfYEa4DY6zZ6gGu19EHiKzTXriTMsVL6f29Fz7EewTZgtsfTBfbCvzs8cLZTNe4Ws89j15CpNztsC387q)), using one of its account keys as the reference: asking for 14.31 gives `enough: true`, asking for 19.31 gives `enough: false`. On 10 Dec 2026 this call returned it: `/api/payment?reference=9jrTvdU2Am3UmgSAX8EKS9wwrSufkWRbZzEukDogqpQg&recipient=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&amount=14.31` |
+
+### Not done
+
+- No request made by Street Rate itself has been paid from a wallet yet. The request link follows the Solana Pay transfer format and the check works on a real transfer, but the two have not been run together with real money.
+- No Solana Action or Blink.
+- No automated tests.
+- No users other than the builder.
+
+## How this meets the brief
+
+| The track asks for | Where |
+|---|---|
+| A link to your live app | https://streetratehq.vercel.app |
+| Setup steps and an `.env.example` | "Run it locally" above; `.env.example` |
+| "How Coingecko API is used" | Section above |
+| "How Solana is used" | Section above |
+| Two to four screenshots | Four, in this README (`docs/screenshots`) |
+| Coingecko data attributed wherever it is shown | Every panel that shows Coingecko data carries the line "Data by Coingecko API" with a link, and names the endpoint; numbers from elsewhere are labelled "not Coingecko" |
+| Built during the hackathon | First commit 10 Dec 2026; nothing reused from an earlier project |
+| Coingecko data is a core part of the product | Both headline numbers, the currency board, the wallet prices and the listed history come from it |
+| Uses Solana | Reads wallets on mainnet, makes Solana Pay requests in USDC, checks payments on chain |
+| No API keys committed | The key is read from the environment on the server only (`lib/coingecko.ts`); `.env` is git-ignored |
 
 ## Limits
 
