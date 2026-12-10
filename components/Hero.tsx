@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useData } from './data'
 import Globe, { type Pin } from './Globe'
-import { PrimaryLink, SecondaryLink, StatusTag } from './ui'
+import { Attribution, PrimaryLink, SecondaryLink, StatusTag } from './ui'
 import { naira, num, pct } from '@/lib/format'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -183,6 +183,7 @@ export default function Hero() {
               </div>
             ))}
           </motion.dl>
+          <Attribution className="mt-5" extra="Listed price: simple price. Exchange rate: exchange tickers." />
         </div>
       </div>
     </section>

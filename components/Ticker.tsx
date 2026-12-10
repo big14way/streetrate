@@ -38,6 +38,14 @@ export default function Ticker() {
           </div>
         )}
       </div>
+      <a
+        className="label hidden shrink-0 items-center border-l border-line px-5 !text-[10.5px] text-dim hover:text-ink sm:flex"
+        href="https://www.coingecko.com/en/api"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Data by Coingecko API
+      </a>
     </div>
   )
 }

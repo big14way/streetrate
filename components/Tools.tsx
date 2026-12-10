@@ -156,6 +156,7 @@ function RequestCard() {
           )}
         </div>
       </div>
+      <Attribution extra="Exchange rate: exchange tickers. Payments are read from Solana mainnet." />
     </div>
   )
 }
