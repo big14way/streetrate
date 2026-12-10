@@ -3,7 +3,8 @@ import 'server-only'
 import bs58 from 'bs58'
 import { cg } from './coingecko'
 
-const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'
+// Tried in order. Set SOLANA_RPC_URL to put your own endpoint first.
+const RPCS = [process.env.SOLANA_RPC_URL, 'https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'].filter((u): u is string => Boolean(u))
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
 export const WSOL = 'So11111111111111111111111111111111111111112'
@@ -20,16 +21,27 @@ export function isAddress(s: string): boolean {
 }
 
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const res = await fetch(RPC, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    cache: 'no-store',
-  })
-  if (!res.ok) throw new Error(`Solana RPC ${res.status}`)
-  const body = (await res.json()) as { result?: T; error?: { message: string } }
-  if (body.error) throw new Error(`Solana RPC: ${body.error.message}`)
-  return body.result as T
+  let last: unknown = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const url of RPCS) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(9_000),
+        })
+        if (!res.ok) throw new Error(`Solana RPC ${res.status}`)
+        const body = (await res.json()) as { result?: T; error?: { message: string } }
+        if (body.error) throw new Error(`Solana RPC: ${body.error.message}`)
+        return body.result as T
+      } catch (e) {
+        last = e
+      }
+    }
+  }
+  throw new Error(`Could not reach Solana just now. Try again in a moment. (${(last as Error)?.message ?? 'no answer'})`)
 }
 
 type TokenAccounts = {
