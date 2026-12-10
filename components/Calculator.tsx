@@ -11,6 +11,7 @@ export default function Calculator() {
   const { rate: ngn, rows, gapStats } = useData()
   const [currency, setCurrency] = useState('NGN')
   const [other, setOther] = useState<Rate | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
   const [dollars, setDollars] = useState('500')
 
   useEffect(() => {
@@ -18,8 +19,12 @@ export default function Calculator() {
     let live = true
     fetch(`/api/rates?currency=${currency}`)
       .then((r) => r.json())
-      .then((r) => live && !r.error && setOther(r))
-      .catch(() => {})
+      .then((r) => {
+        if (!live) return
+        if (r.error) setFailed(currency)
+        else setOther(r)
+      })
+      .catch(() => live && setFailed(currency))
     return () => {
       live = false
     }
@@ -106,7 +111,9 @@ export default function Calculator() {
                 ))}
               </dl>
               <p className="num border-t border-line pt-3 text-[14px] text-muted">
-                {diff === null ? (
+                {failed === currency && !r ? (
+                  <span className="text-amber">Could not read {currency} quotes just now. Pick it again in a moment.</span>
+                ) : diff === null ? (
                   'Reading the rate…'
                 ) : Math.abs(diff) < 0.005 ? (
                   'The two rates agree today.'
