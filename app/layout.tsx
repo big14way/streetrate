@@ -1,29 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Mona_Sans, Martian_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const martian = Martian_Mono({ variable: "--font-martian", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Street Rate: what your USDC is really worth in naira",
-  description: "The naira price you see for a dollar stablecoin against the rate Nigerian exchanges actually pay. Data by Coingecko API.",
+  description:
+    "The naira price you see for a dollar stablecoin against the rate Nigerian exchanges actually pay. Data by Coingecko API.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${mona.variable} ${martian.variable} h-full antialiased`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }
