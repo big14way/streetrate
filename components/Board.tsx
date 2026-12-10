@@ -5,7 +5,7 @@ import { Globe2, Pause, Play, PlaneTakeoff } from 'lucide-react'
 import { useData } from './data'
 import Flap from './Flap'
 import { Attribution, Container, Eyebrow, Reveal, Section, TextLink } from './ui'
-import { num, pct, rate as fmtRate } from '@/lib/format'
+import { isWide, num, pct, rate as fmtRate } from '@/lib/format'
 
 const PAGE = 6
 
@@ -32,7 +32,7 @@ export default function Board() {
   const shown = rows.slice(page * PAGE, page * PAGE + PAGE)
   const stats = useMemo(() => {
     if (!rows.length) return null
-    const wide = rows.filter((r) => Math.abs(r.gapPct) >= 2).length
+    const wide = rows.filter((r) => isWide(r.gapPct)).length
     const top = rows[0]
     return { count: rows.length, wide, top }
   }, [rows])
@@ -102,7 +102,7 @@ export default function Board() {
                 </div>
                 {Array.from({ length: PAGE }).map((_, i) => {
                   const r = shown[i]
-                  const wide = r ? Math.abs(r.gapPct) >= 2 : false
+                  const wide = r ? isWide(r.gapPct) : false
                   return (
                     <div key={i} className="grid grid-cols-[215px_240px_240px_160px_60px_1fr] items-center gap-x-5 border-b border-[rgba(132,160,255,0.07)] py-[10px]">
                       <Flap text={r ? `USDT→${r.currency}` : ''} width={8} />

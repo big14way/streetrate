@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowLeftRight } from 'lucide-react'
 import { useData } from './data'
-import { pct, rate as fmtRate } from '@/lib/format'
+import { isWide, pct, rate as fmtRate } from '@/lib/format'
 
 // A moving strip of every currency: listed price against the local exchange rate.
 export default function Ticker() {
@@ -11,7 +11,7 @@ export default function Ticker() {
   const strip = (hidden: boolean) => (
     <div className="flex shrink-0" aria-hidden={hidden}>
       {items.map((r) => {
-        const wide = Math.abs(r.gapPct) >= 2
+        const wide = isWide(r.gapPct)
         return (
           <div key={r.currency} className="flex h-[56px] items-center gap-4 border-r border-line px-7">
             <span className="flex items-center gap-2 text-[15px] font-semibold text-ink">

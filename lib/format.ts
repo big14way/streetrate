@@ -16,4 +16,6 @@ export const naira = (n: number) => money(n, 'NGN')
 
 // A rate per dollar: enough decimals to see the difference between two rates.
 export const rate = (n: number) => num(n, n < 10 ? 4 : 2)
+// A gap counts as wide at 2% or more, judged on the figure as shown (one decimal).
+export const isWide = (gapPct: number) => Math.abs(Math.round(gapPct * 10) / 10) >= 2
 export const pct = (n: number, d = 1) => `${n > 0 ? '+' : ''}${num(n, d)}%`
