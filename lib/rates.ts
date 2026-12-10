@@ -1,7 +1,7 @@
 // The two rates: Coingecko's headline price for a dollar stablecoin in a local currency,
 // and what exchanges in that country quote for the same coin.
 import 'server-only'
-import { cg, cachedJson } from './coingecko'
+import { cg, cachedJson, withLimit } from './coingecko'
 import exchangeMap from '@/data/local-exchanges.json'
 
 export type Quote = {
@@ -79,31 +79,40 @@ async function exchangeQuotes(currency: string): Promise<Quote[]> {
   return all.flat()
 }
 
-// Nigerian exchanges that publish a ticker but are not in Coingecko's data. Shown labelled, as a second opinion.
-async function extraQuotes(currency: string): Promise<Quote[]> {
-  if (currency !== 'NGN') return []
+// Nigerian venues that are not in Coingecko's data. Shown labelled, as second opinions; never part of the rate.
+async function quidaxQuote(): Promise<Quote[]> {
   try {
-    const d = await cachedJson<{ data: { at: number; ticker: { last: string; vol: string } } }>(
-      'https://app.quidax.io/api/v1/markets/tickers/usdtngn',
-      60,
-    )
+    const d = await cachedJson<{ data: { at: number; ticker: { last: string; vol: string } } }>('https://app.quidax.io/api/v1/markets/tickers/usdtngn', 60)
     const price = Number(d.data.ticker.last)
     if (!(price > 0)) return []
-    return [
-      {
-        exchange: 'Quidax',
-        exchangeId: 'quidax',
-        pair: 'USDT/NGN',
-        price,
-        volumeUsd: Number(d.data.ticker.vol) || 0,
-        spreadPct: null,
-        at: new Date(d.data.at * 1000).toISOString(),
-        source: 'exchange-public-api',
-      },
-    ]
+    return [{ exchange: 'Quidax', exchangeId: 'quidax', pair: 'USDT/NGN', price, volumeUsd: Number(d.data.ticker.vol) || 0, spreadPct: null, at: new Date(d.data.at * 1000).toISOString(), source: 'exchange-public-api' }]
   } catch {
     return []
   }
+}
+
+// Bybit P2P: the middle price of the ten best offers to buy USDT for naira, which is what a seller would be paid.
+async function bybitP2pQuote(): Promise<Quote[]> {
+  try {
+    const d = await cachedJson<{ result?: { items?: { price: string }[] } }>('https://api2.bybit.com/fiat/otc/item/online', 120, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'streetrate (+https://github.com/big14way/streetrate)' },
+      body: JSON.stringify({ userId: '', tokenId: 'USDT', currencyId: 'NGN', payment: [], side: '0', size: '10', page: '1', amount: '', authMaker: false, canTrade: false }),
+    }, 25_000)
+    const prices = (d.result?.items ?? []).map((x) => Number(x.price)).filter((x) => x > 0).sort((a, b) => a - b)
+    if (prices.length < 3) return []
+    const mid = prices.length % 2 ? prices[(prices.length - 1) / 2] : (prices[prices.length / 2 - 1] + prices[prices.length / 2]) / 2
+    return [{ exchange: 'Bybit P2P', exchangeId: 'bybit-p2p', pair: 'USDT/NGN', price: mid, volumeUsd: 0, spreadPct: null, at: new Date().toISOString(), source: 'exchange-public-api' }]
+  } catch {
+    return []
+  }
+}
+
+async function extraQuotes(currency: string): Promise<Quote[]> {
+  if (currency !== 'NGN') return []
+  // Bybit's listings can take several seconds; the rate does not wait for them.
+  const [a, b] = await Promise.all([withLimit(quidaxQuote(), 4_000, []), withLimit(bybitP2pQuote(), 2_500, [])])
+  return [...a, ...b]
 }
 
 function weighted(quotes: Quote[]): number | null {
@@ -125,7 +134,7 @@ export async function rateFor(currency: string): Promise<RateView> {
     headline,
     street,
     gapPct: street && headline ? (street / headline - 1) * 100 : null,
-    quotes: [...cgQuotes, ...extra].sort((a, b) => b.volumeUsd - a.volumeUsd),
+    quotes: [...cgQuotes.sort((a, b) => b.volumeUsd - a.volumeUsd), ...extra],
     asOf: new Date().toISOString(),
   }
 }

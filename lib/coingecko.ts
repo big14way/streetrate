@@ -45,19 +45,27 @@ export async function cg<T>(path: string, ttlSeconds = 60): Promise<T> {
 
 // Small TTL cache for the non-Coingecko sources, so they are not hit on every page view.
 const other = new Map<string, Entry>()
-export async function cachedJson<T>(url: string, ttlSeconds: number, init?: RequestInit): Promise<T> {
+const otherInFlight = new Map<string, Promise<unknown>>()
+export async function cachedJson<T>(url: string, ttlSeconds: number, init?: RequestInit, timeoutMs = 8_000): Promise<T> {
   const hit = other.get(url)
   if (hit && Date.now() - hit.at < ttlSeconds * 1000) return hit.value as T
-  const res = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(8_000) }).catch(() => null)
-  if (!res) {
-    if (hit) return hit.value as T
-    throw new Error(`No answer from ${new URL(url).host}`)
-  }
-  if (!res.ok) {
-    if (hit) return hit.value as T
-    throw new Error(`${res.status} on ${new URL(url).host}`)
-  }
-  const value = (await res.json()) as T
-  other.set(url, { at: Date.now(), value })
-  return value
+  const running = otherInFlight.get(url)
+  if (running) return running as Promise<T>
+  const call = (async () => {
+    const res = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) }).catch(() => null)
+    if (!res || !res.ok) {
+      if (hit) return hit.value as T
+      throw new Error(`No answer from ${new URL(url).host}`)
+    }
+    const value = (await res.json()) as T
+    other.set(url, { at: Date.now(), value })
+    return value
+  })().finally(() => otherInFlight.delete(url))
+  otherInFlight.set(url, call)
+  return call
+}
+
+// Wait for a slow source only this long; it keeps loading and is ready for the next request.
+export function withLimit<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([work.catch(() => fallback), new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 }
