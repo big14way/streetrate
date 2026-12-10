@@ -6,6 +6,7 @@ import Tools from '@/components/Tools'
 import Calculator from '@/components/Calculator'
 import Board from '@/components/Board'
 import Sources from '@/components/Sources'
+import Trust from '@/components/Trust'
 import StreetRate from '@/components/StreetRate'
 
 export default function Home() {
@@ -20,6 +21,7 @@ export default function Home() {
         <Calculator />
         <Board />
         <Sources />
+        <Trust />
       </main>
       {/* Sections not yet moved to the new design. */}
       <div className="bg-white">
