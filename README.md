@@ -32,7 +32,7 @@ Both numbers are already in the Coingecko API. Street Rate puts them side by sid
 2. **Wallet.** Paste a Solana address (nothing to connect or sign). It reads the balances on mainnet, prices every token, and shows the wallet in naira both ways. If a holding is a large share of its token's pool liquidity, it says so.
 3. **History.** Ninety days of the listed price against the exchange rate.
 4. **Calculator.** Type what you are being paid and pick a currency. You see the value at the listed price, the value at the exchange rate, and the difference.
-5. **Currencies.** The same comparison for the 24 currencies where Coingecko lists a USDT pair on a local exchange. On 10 Dec 2026 the naira (+9.1%), rupee (+8.8%), Argentine peso (+7.8%) and hryvnia (+4.9%) were well off the listed price; most others were within 2%.
+5. **Currencies.** The same comparison for the 24 currencies where Coingecko lists a USDT pair on a local exchange. On 10 Dec 2026 the naira (+9.1%), rupee (+8.8%), Argentine peso (+7.8%) and hryvnia (+4.9%) were well above the listed price and the Czech koruna was below it (−4.4%, one exchange); most others were within 2%.
 6. **Sources.** The page prints live responses from its own endpoints and names the Coingecko endpoint behind each number.
 
 | | |
