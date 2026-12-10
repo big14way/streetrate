@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+# secrets: the Coingecko key lives only in .env
+.env
+.env.*
+!.env.example

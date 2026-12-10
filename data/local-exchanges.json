@@ -1,0 +1,372 @@
+{
+  "scannedAt": "2026-12-10T17:44:00.074Z",
+  "source": "Coingecko API /coins/tether/tickers",
+  "pages": 120,
+  "tickers": 12000,
+  "currencies": {
+    "AED": [
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "okex",
+        "name": "OKX"
+      },
+      {
+        "id": "bybit_spot",
+        "name": "Bybit"
+      }
+    ],
+    "ARS": [
+      {
+        "id": "bitso",
+        "name": "Bitso"
+      },
+      {
+        "id": "binance",
+        "name": "Binance"
+      }
+    ],
+    "AUD": [
+      {
+        "id": "kraken",
+        "name": "Kraken"
+      },
+      {
+        "id": "btcmarkets",
+        "name": "BTC Markets"
+      },
+      {
+        "id": "coinjar",
+        "name": "CoinJar Exchange"
+      },
+      {
+        "id": "okex",
+        "name": "OKX"
+      }
+    ],
+    "BRL": [
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "brasil-bitcoin",
+        "name": "Brasil Bitcoin"
+      },
+      {
+        "id": "okex",
+        "name": "OKX"
+      },
+      {
+        "id": "foxbit",
+        "name": "Foxbit"
+      },
+      {
+        "id": "bitget",
+        "name": "Bitget"
+      },
+      {
+        "id": "mxc",
+        "name": "MEXC"
+      }
+    ],
+    "CAD": [
+      {
+        "id": "kraken",
+        "name": "Kraken"
+      }
+    ],
+    "CHF": [
+      {
+        "id": "kraken",
+        "name": "Kraken"
+      },
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      }
+    ],
+    "CLP": [
+      {
+        "id": "buda",
+        "name": "Buda"
+      }
+    ],
+    "CZK": [
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      }
+    ],
+    "EUR": [
+      {
+        "id": "kraken",
+        "name": "Kraken"
+      },
+      {
+        "id": "bitstamp",
+        "name": "Bitstamp by Robinhood"
+      },
+      {
+        "id": "niza-global",
+        "name": "Niza.io"
+      },
+      {
+        "id": "bybit_spot",
+        "name": "Bybit"
+      },
+      {
+        "id": "gdax",
+        "name": "Coinbase Exchange"
+      },
+      {
+        "id": "xbo_com",
+        "name": "XBO.com"
+      },
+      {
+        "id": "cex",
+        "name": "CEX.IO"
+      },
+      {
+        "id": "okex",
+        "name": "OKX"
+      },
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      },
+      {
+        "id": "bitget",
+        "name": "Bitget"
+      },
+      {
+        "id": "kucoin",
+        "name": "KuCoin"
+      },
+      {
+        "id": "kanga",
+        "name": "Kanga Global"
+      }
+    ],
+    "GBP": [
+      {
+        "id": "kraken",
+        "name": "Kraken"
+      },
+      {
+        "id": "niza-global",
+        "name": "Niza.io"
+      },
+      {
+        "id": "gdax",
+        "name": "Coinbase Exchange"
+      },
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      },
+      {
+        "id": "xbo_com",
+        "name": "XBO.com"
+      },
+      {
+        "id": "cex",
+        "name": "CEX.IO"
+      }
+    ],
+    "HKD": [
+      {
+        "id": "hashkey",
+        "name": "HashKey Exchange"
+      },
+      {
+        "id": "osl-exchange",
+        "name": "OSL Exchange"
+      }
+    ],
+    "IDR": [
+      {
+        "id": "indodax",
+        "name": "Indodax"
+      },
+      {
+        "id": "toko_crypto",
+        "name": "TokoCrypto"
+      },
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "osl-exchange",
+        "name": "OSL Exchange"
+      },
+      {
+        "id": "bittime",
+        "name": "Bittime"
+      }
+    ],
+    "INR": [
+      {
+        "id": "coindcx",
+        "name": "CoinDCX"
+      },
+      {
+        "id": "koinbazar",
+        "name": "KoinBX"
+      },
+      {
+        "id": "koinpark",
+        "name": "Koinpark"
+      },
+      {
+        "id": "wazirx",
+        "name": "WazirX"
+      }
+    ],
+    "KRW": [
+      {
+        "id": "upbit",
+        "name": "Upbit"
+      },
+      {
+        "id": "bithumb",
+        "name": "Bithumb"
+      },
+      {
+        "id": "korbit",
+        "name": "Digital X"
+      },
+      {
+        "id": "coinone",
+        "name": "Coinone"
+      }
+    ],
+    "MXN": [
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "bitso",
+        "name": "Bitso"
+      }
+    ],
+    "NGN": [
+      {
+        "id": "luno",
+        "name": "Luno"
+      }
+    ],
+    "PLN": [
+      {
+        "id": "kanga",
+        "name": "Kanga Global"
+      },
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      },
+      {
+        "id": "bybit_spot",
+        "name": "Bybit"
+      }
+    ],
+    "SGD": [
+      {
+        "id": "okex",
+        "name": "OKX"
+      }
+    ],
+    "THB": [
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "bitkub",
+        "name": "Bitkub"
+      },
+      {
+        "id": "bitazza",
+        "name": "Bitazza"
+      },
+      {
+        "id": "tdax",
+        "name": "Orbix"
+      }
+    ],
+    "TRY": [
+      {
+        "id": "binance",
+        "name": "Binance"
+      },
+      {
+        "id": "okex",
+        "name": "OKX"
+      },
+      {
+        "id": "paribu",
+        "name": "Paribu"
+      },
+      {
+        "id": "btcturk",
+        "name": "BtcTurk | Kripto"
+      },
+      {
+        "id": "cointr",
+        "name": "CoinTR"
+      },
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      },
+      {
+        "id": "bitexen",
+        "name": "Bitexen"
+      },
+      {
+        "id": "bitci",
+        "name": "SAFEbit"
+      }
+    ],
+    "TWD": [
+      {
+        "id": "bitopro",
+        "name": "BitoPro"
+      },
+      {
+        "id": "max_maicoin",
+        "name": "Max Maicoin"
+      }
+    ],
+    "UAH": [
+      {
+        "id": "whitebit",
+        "name": "WhiteBIT"
+      }
+    ],
+    "VND": [
+      {
+        "id": "bitget",
+        "name": "Bitget"
+      }
+    ],
+    "ZAR": [
+      {
+        "id": "valr",
+        "name": "VALR"
+      },
+      {
+        "id": "luno",
+        "name": "Luno"
+      },
+      {
+        "id": "binance",
+        "name": "Binance"
+      }
+    ]
+  }
+}

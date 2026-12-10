@@ -1,0 +1,132 @@
+// Reads a Solana wallet on mainnet and prices what it holds with Coingecko's onchain data.
+import 'server-only'
+import bs58 from 'bs58'
+import { cg } from './coingecko'
+
+const RPC = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'
+const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
+const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
+export const WSOL = 'So11111111111111111111111111111111111111112'
+export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+export const USDT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'
+const DOLLAR_COINS = new Set([USDC, USDT])
+
+export function isAddress(s: string): boolean {
+  try {
+    return bs58.decode(s).length === 32
+  } catch {
+    return false
+  }
+}
+
+async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+  const res = await fetch(RPC, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    cache: 'no-store',
+  })
+  if (!res.ok) throw new Error(`Solana RPC ${res.status}`)
+  const body = (await res.json()) as { result?: T; error?: { message: string } }
+  if (body.error) throw new Error(`Solana RPC: ${body.error.message}`)
+  return body.result as T
+}
+
+type TokenAccounts = {
+  value: { account: { data: { parsed: { info: { mint: string; tokenAmount: { uiAmount: number | null } } } } } }[]
+}
+
+export type Holding = {
+  mint: string
+  symbol: string
+  name: string
+  amount: number
+  priceUsd: number | null
+  valueUsd: number | null
+  isDollarCoin: boolean
+  // Share of the token's total pool liquidity this holding represents. Large means it cannot be sold near the listed price.
+  shareOfLiquidityPct: number | null
+  image: string | null
+}
+
+type MultiToken = {
+  data: {
+    attributes: {
+      address: string
+      name: string
+      symbol: string
+      image_url: string | null
+      price_usd: string | null
+      total_reserve_in_usd: string | null
+    }
+  }[]
+}
+
+const MAX_TOKENS = 60
+
+export async function readWallet(owner: string): Promise<{ holdings: Holding[]; unpriced: number; totalUsd: number; dollarCoinsUsd: number }> {
+  const [lamports, spl, spl22] = await Promise.all([
+    rpc<{ value: number }>('getBalance', [owner]),
+    rpc<TokenAccounts>('getTokenAccountsByOwner', [owner, { programId: TOKEN_PROGRAM }, { encoding: 'jsonParsed' }]),
+    rpc<TokenAccounts>('getTokenAccountsByOwner', [owner, { programId: TOKEN_2022_PROGRAM }, { encoding: 'jsonParsed' }]),
+  ])
+
+  const amounts = new Map<string, number>()
+  const sol = lamports.value / 1e9
+  if (sol > 0) amounts.set(WSOL, sol)
+  for (const acc of [...spl.value, ...spl22.value]) {
+    const info = acc.account.data.parsed.info
+    const amt = info.tokenAmount.uiAmount ?? 0
+    if (amt > 0) amounts.set(info.mint, (amounts.get(info.mint) ?? 0) + amt)
+  }
+
+  // Dollar coins and SOL first, then the rest, capped so one wallet cannot fan out into hundreds of calls.
+  const mints = [...amounts.keys()].sort((a, b) => Number(DOLLAR_COINS.has(b) || b === WSOL) - Number(DOLLAR_COINS.has(a) || a === WSOL)).slice(0, MAX_TOKENS)
+  const info = new Map<string, MultiToken['data'][number]['attributes']>()
+  for (let i = 0; i < mints.length; i += 30) {
+    const chunk = mints.slice(i, i + 30)
+    try {
+      const d = await cg<MultiToken>(`/onchain/networks/solana/tokens/multi/${chunk.join(',')}`, 60)
+      for (const t of d.data) info.set(t.attributes.address, t.attributes)
+    } catch {
+      /* tokens Coingecko has no pool for stay unpriced */
+    }
+  }
+
+  const holdings: Holding[] = []
+  let unpriced = 0
+  for (const mint of mints) {
+    const amount = amounts.get(mint)!
+    const t = info.get(mint)
+    const priceUsd = t?.price_usd ? Number(t.price_usd) : null
+    if (priceUsd === null) {
+      unpriced++
+      continue
+    }
+    const valueUsd = amount * priceUsd
+    const reserve = t?.total_reserve_in_usd ? Number(t.total_reserve_in_usd) : null
+    holdings.push({
+      mint,
+      symbol: mint === WSOL ? 'SOL' : (t?.symbol ?? mint.slice(0, 4)),
+      name: mint === WSOL ? 'Solana' : (t?.name ?? 'Unknown token'),
+      amount,
+      priceUsd,
+      valueUsd,
+      isDollarCoin: DOLLAR_COINS.has(mint),
+      shareOfLiquidityPct: reserve && reserve > 0 ? (valueUsd / reserve) * 100 : null,
+      image: t?.image_url && t.image_url !== 'missing.png' ? t.image_url : null,
+    })
+  }
+  holdings.sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0))
+  unpriced += Math.max(0, amounts.size - mints.length)
+  const totalUsd = holdings.reduce((s, h) => s + (h.valueUsd ?? 0), 0)
+  const dollarCoinsUsd = holdings.filter((h) => h.isDollarCoin).reduce((s, h) => s + (h.valueUsd ?? 0), 0)
+  return { holdings: holdings.filter((h) => (h.valueUsd ?? 0) >= 0.01), unpriced, totalUsd, dollarCoinsUsd }
+}
+
+// Has a transfer carrying this Solana Pay reference key landed yet?
+export async function findPayment(reference: string): Promise<{ signature: string; slot: number; failed: boolean } | null> {
+  const sigs = await rpc<{ signature: string; slot: number; err: unknown }[]>('getSignaturesForAddress', [reference, { limit: 1 }])
+  if (!sigs.length) return null
+  return { signature: sigs[0].signature, slot: sigs[0].slot, failed: sigs[0].err !== null }
+}

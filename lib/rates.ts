@@ -1,0 +1,180 @@
+// The two rates: Coingecko's headline price for a dollar stablecoin in a local currency,
+// and what exchanges in that country quote for the same coin.
+import 'server-only'
+import { cg, cachedJson } from './coingecko'
+import exchangeMap from '@/data/local-exchanges.json'
+
+export type Quote = {
+  exchange: string
+  exchangeId: string
+  pair: string
+  price: number
+  volumeUsd: number
+  spreadPct: number | null
+  at: string | null
+  source: 'coingecko' | 'exchange-public-api'
+}
+
+export type RateView = {
+  currency: string
+  headline: number // Coingecko simple price, USDT in this currency
+  street: number | null // volume-weighted across local exchange quotes
+  gapPct: number | null // street above (+) or below (-) the headline
+  quotes: Quote[]
+  asOf: string
+}
+
+type Ticker = {
+  base: string
+  target: string
+  last: number
+  bid_ask_spread_percentage: number | null
+  converted_volume?: { usd?: number }
+  last_traded_at?: string
+  is_stale?: boolean
+  is_anomaly?: boolean
+  market: { name: string; identifier: string }
+}
+
+const map = exchangeMap as { scannedAt: string; currencies: Record<string, { id: string; name: string }[]> }
+
+export const currencies = Object.keys(map.currencies)
+export const exchangeScanDate = map.scannedAt
+
+export async function headlineAll(): Promise<Record<string, number>> {
+  const vs = currencies.map((c) => c.toLowerCase()).join(',')
+  const d = await cg<{ tether: Record<string, number> }>(`/simple/price?ids=tether&vs_currencies=${vs}`, 60)
+  return d.tether
+}
+
+async function exchangeQuotes(currency: string): Promise<Quote[]> {
+  const exchanges = map.currencies[currency] ?? []
+  const all = await Promise.all(
+    exchanges.map(async (ex): Promise<Quote[]> => {
+      try {
+        const d = await cg<{ tickers: Ticker[] }>(`/exchanges/${ex.id}/tickers?coin_ids=tether`, 60)
+        return d.tickers
+          .filter((t) => t.base === 'USDT' && t.target === currency && !t.is_stale && !t.is_anomaly && t.last > 0)
+          .map((t) => ({
+            exchange: t.market.name,
+            exchangeId: t.market.identifier,
+            pair: `USDT/${currency}`,
+            price: t.last,
+            volumeUsd: t.converted_volume?.usd ?? 0,
+            spreadPct: t.bid_ask_spread_percentage,
+            at: t.last_traded_at ?? null,
+            source: 'coingecko' as const,
+          }))
+      } catch {
+        return []
+      }
+    }),
+  )
+  return all.flat()
+}
+
+// Nigerian exchanges that publish a ticker but are not in Coingecko's data. Shown labelled, as a second opinion.
+async function extraQuotes(currency: string): Promise<Quote[]> {
+  if (currency !== 'NGN') return []
+  try {
+    const d = await cachedJson<{ data: { at: number; ticker: { last: string; vol: string } } }>(
+      'https://app.quidax.io/api/v1/markets/tickers/usdtngn',
+      60,
+    )
+    const price = Number(d.data.ticker.last)
+    if (!(price > 0)) return []
+    return [
+      {
+        exchange: 'Quidax',
+        exchangeId: 'quidax',
+        pair: 'USDT/NGN',
+        price,
+        volumeUsd: Number(d.data.ticker.vol) || 0,
+        spreadPct: null,
+        at: new Date(d.data.at * 1000).toISOString(),
+        source: 'exchange-public-api',
+      },
+    ]
+  } catch {
+    return []
+  }
+}
+
+function weighted(quotes: Quote[]): number | null {
+  if (!quotes.length) return null
+  const vol = quotes.reduce((s, q) => s + q.volumeUsd, 0)
+  if (vol <= 0) return quotes.reduce((s, q) => s + q.price, 0) / quotes.length
+  return quotes.reduce((s, q) => s + q.price * q.volumeUsd, 0) / vol
+}
+
+export async function rateFor(currency: string): Promise<RateView> {
+  const cur = currency.toUpperCase()
+  if (!map.currencies[cur]) throw new Error(`No local exchange quotes found for ${cur}`)
+  const [head, cgQuotes, extra] = await Promise.all([headlineAll(), exchangeQuotes(cur), extraQuotes(cur)])
+  const headline = head[cur.toLowerCase()]
+  // The street rate is computed from Coingecko's exchange data only; extra quotes are shown beside it.
+  const street = weighted(cgQuotes)
+  return {
+    currency: cur,
+    headline,
+    street,
+    gapPct: street && headline ? (street / headline - 1) * 100 : null,
+    quotes: [...cgQuotes, ...extra].sort((a, b) => b.volumeUsd - a.volumeUsd),
+    asOf: new Date().toISOString(),
+  }
+}
+
+export type WorldRow = { currency: string; headline: number; street: number; gapPct: number; exchanges: number; volumeUsd: number }
+
+export async function world(): Promise<WorldRow[]> {
+  const head = await headlineAll()
+  const rows = await Promise.all(
+    currencies.map(async (cur): Promise<WorldRow | null> => {
+      const quotes = await exchangeQuotes(cur)
+      const street = weighted(quotes)
+      const headline = head[cur.toLowerCase()]
+      if (!street || !headline) return null
+      return {
+        currency: cur,
+        headline,
+        street,
+        gapPct: (street / headline - 1) * 100,
+        exchanges: new Set(quotes.map((q) => q.exchangeId)).size,
+        volumeUsd: quotes.reduce((s, q) => s + q.volumeUsd, 0),
+      }
+    }),
+  )
+  return rows.filter((r): r is WorldRow => r !== null).sort((a, b) => Math.abs(b.gapPct) - Math.abs(a.gapPct))
+}
+
+export type HistoryPoint = { date: string; headline: number; street: number | null }
+
+// Headline history is Coingecko's. Per-exchange history is not in the API, so the street line for the
+// naira comes from Quidax's public daily candles and is labelled that way in the UI.
+export async function history(currency: string, days = 90): Promise<{ points: HistoryPoint[]; streetSource: string | null }> {
+  const cur = currency.toUpperCase()
+  const chart = await cg<{ prices: [number, number][] }>(
+    `/coins/tether/market_chart?vs_currency=${cur.toLowerCase()}&days=${days}&interval=daily`,
+    3600,
+  )
+  const street = new Map<string, number>()
+  let streetSource: string | null = null
+  if (cur === 'NGN') {
+    try {
+      const k = await cachedJson<{ data: number[][] }>(`https://app.quidax.io/api/v1/markets/usdtngn/k?period=1440&limit=${days + 5}`, 3600)
+      for (const row of k.data) street.set(new Date(row[0] * 1000).toISOString().slice(0, 10), Number(row[4]))
+      streetSource = 'Quidax daily close (public API, not Coingecko data)'
+    } catch {
+      /* chart shows the headline line only */
+    }
+  }
+  const seen = new Set<string>()
+  const points: HistoryPoint[] = []
+  for (const [t, p] of chart.prices) {
+    const date = new Date(t).toISOString().slice(0, 10)
+    if (seen.has(date)) continue
+    seen.add(date)
+    points.push({ date, headline: p, street: street.get(date) ?? null })
+  }
+  return { points, streetSource }
+}
