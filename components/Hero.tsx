@@ -123,7 +123,7 @@ export default function Hero() {
             <Globe pins={pins} lon0={40} lat0={-10} />
           </motion.div>
         </div>
-        <motion.div className="absolute right-[-6px] top-[150px] hidden lg:block" {...rise(0.55)}>
+        <motion.div className="absolute right-[-40px] top-[452px] hidden xl:block" {...rise(0.55)}>
           <div className="w-[226px] rounded-[3px] border border-line bg-[rgba(8,14,40,0.86)] p-4 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-[15px] font-semibold">USDT → NGN</span>

@@ -1,6 +1,7 @@
 import { DataProvider } from '@/components/data'
 import Nav from '@/components/Nav'
 import Hero from '@/components/Hero'
+import Ticker from '@/components/Ticker'
 import StreetRate from '@/components/StreetRate'
 
 export default function Home() {
@@ -9,6 +10,7 @@ export default function Home() {
       <div id="top" />
       <Nav />
       <Hero />
+      <Ticker />
       {/* Sections not yet moved to the new design. */}
       <div className="bg-white">
         <StreetRate />
