@@ -20,7 +20,7 @@ If you are paid in USDC or USDT in Nigeria, the naira figure a price feed gives 
 | Luno USDT/NGN, from Coingecko exchange tickers | 1,492 |
 | Gap | 9.1% |
 
-Over the 90 days to 10 Dec 2026 the gap ran from about 1.4% to about 9.5%, about 3.2% on a typical day, and it has been widening since mid-November (the page shows the live figures). On a $500 payment that is about ₦62,000 today. Anyone who quotes a naira price for their work, or checks what their wallet is worth, using the listed price gets the wrong number.
+Over the 90 days to 10 Dec 2026 the gap ran from about 1.4% to about 9.4%, about 3.2% on a typical day, and it has been widening since mid-November (the page shows the live figures). On a $500 payment that is about ₦62,000 today. Anyone who quotes a naira price for their work, or checks what their wallet is worth, using the listed price gets the wrong number.
 
 This is how the builder found it: in the week before 10 Dec 2026 he sold USDT on Bybit P2P at ₦1,421 per dollar, while the listed price that week stayed between ₦1,355 and ₦1,363. The sale is his own account and there is no receipt in this repo; the listed price for that week can be checked at `/api/history?currency=NGN`.
 
