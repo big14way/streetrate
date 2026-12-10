@@ -13,10 +13,14 @@ const CELLS = [
   { icon: KeyRound, title: 'The key stays on the server', text: 'The Coingecko key never reaches your browser. The page calls its own API.', tag: 'Server side' },
 ]
 
+// The builder's own sale. The listed range for that week is read from the 90-day history;
+// the recorded figures are used once those days fall out of the window.
+const SALE = { price: 1421, said: '10 December 2026', from: '2026-11-30', to: '2026-12-09', recorded: { lo: 1354.5, hi: 1363.15 } }
+
 export default function Trust() {
-  const { rate } = useData()
-  const luno = rate?.quotes.find((q) => q.source === 'coingecko')
-  const second = rate?.quotes.find((q) => q.source !== 'coingecko')
+  const { rate, points } = useData()
+  const days = points.filter((p) => p.date >= SALE.from && p.date <= SALE.to).map((p) => p.headline)
+  const week = days.length >= 8 ? { lo: Math.min(...days), hi: Math.max(...days) } : SALE.recorded
   return (
     <>
       <Section id="trust">
@@ -58,7 +62,7 @@ export default function Trust() {
         </Container>
       </Section>
 
-      {/* Today's quotes, in the wide statement card. */}
+      {/* The builder's own sale, in the wide statement card, with today's quotes under it. */}
       <section className="relative px-5 pb-[110px] pt-10 md:px-10">
         <Container>
           <Reveal>
@@ -66,52 +70,47 @@ export default function Trust() {
               <div className="p-8 md:p-12">
                 <span className="flex items-center gap-3">
                   <Quote size={14} className="text-amber" />
-                  <span className="label !text-[11.5px] text-[rgba(214,224,255,0.72)]">Today&apos;s quotes</span>
+                  <span className="label !text-[11.5px] text-[rgba(214,224,255,0.72)]">From the builder</span>
                 </span>
-                <p className="num mt-7 max-w-[760px] text-[26px] leading-[1.2] tracking-[-0.025em] md:text-[34px]">
-                  {luno ? (
-                    <>
-                      One dollar of USDT last traded at ₦{num(luno.price)} on {luno.exchange}
-                      {second ? `. ${second.exchange} says ₦${num(second.price)}.` : '.'}
-                    </>
-                  ) : (
-                    'Reading today’s quotes.'
-                  )}
-                </p>
-                <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                  {luno && (
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue text-[13px] font-semibold">{luno.exchange.slice(0, 2).toUpperCase()}</span>
-                      <span>
-                        <span className="block text-[15px] font-semibold">{luno.exchange}</span>
-                        <span className="block text-[13px] text-[rgba(214,224,255,0.72)]">From Coingecko exchange tickers. Used for the rate.</span>
-                      </span>
-                    </div>
-                  )}
-                  {second && (
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(214,224,255,0.4)] text-[13px] font-semibold">{second.exchange.slice(0, 2).toUpperCase()}</span>
-                      <span>
-                        <span className="block text-[15px] font-semibold">{second.exchange}</span>
-                        <span className="block text-[13px] text-[rgba(214,224,255,0.72)]">Its own public API, not Coingecko. A second opinion only.</span>
-                      </span>
-                    </div>
-                  )}
+                <p className="num mt-7 max-w-[760px] text-[26px] leading-[1.2] tracking-[-0.025em] md:text-[34px]">“I sold last week on Bybit P2P for {naira(SALE.price)}.”</p>
+                <div className="mt-8 flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue text-[13px] font-semibold">GI</span>
+                  <span>
+                    <span className="block text-[15px] font-semibold">Godswill Idolor</span>
+                    <span className="block text-[13px] text-[rgba(214,224,255,0.72)]">Built Street Rate. Said on {SALE.said}.</span>
+                  </span>
                 </div>
-                <Attribution className="mt-7" />
+                <div className="mt-8 border-t border-[rgba(214,224,255,0.18)] pt-5">
+                  <span className="label !text-[11px] text-[rgba(214,224,255,0.6)]">Today, one dollar of USDT</span>
+                  <ul className="num mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[14.5px]">
+                    {(rate?.quotes ?? []).map((q) => (
+                      <li key={q.exchangeId}>
+                        <span className="font-semibold">{q.exchange}</span> ₦{num(q.price)}{' '}
+                        <span className="text-[12.5px] text-[rgba(214,224,255,0.6)]">{q.source === 'coingecko' ? 'Coingecko, used for the rate' : 'its own listings, not Coingecko'}</span>
+                      </li>
+                    ))}
+                    {!rate && <li className="text-[rgba(214,224,255,0.6)]">Reading today’s quotes.</li>}
+                  </ul>
+                </div>
+                <Attribution className="mt-6" extra="Listed price for that week: tether market chart in NGN." />
               </div>
               <div className="border-t border-dashed border-[rgba(214,224,255,0.25)] p-8 lg:border-l lg:border-t-0">
-                <span className="label !text-[11px] text-[rgba(214,224,255,0.72)]">Naira per dollar</span>
+                <span className="label !text-[11px] text-[rgba(214,224,255,0.72)]">His sale</span>
                 <p className="mt-3 flex items-center gap-2 text-[28px] font-semibold tracking-[-0.03em]">
                   USDT <ArrowRight size={18} className="text-amber" /> NGN
                 </p>
                 <div className="mt-5 border-t border-[rgba(214,224,255,0.18)] pt-5">
-                  <span className="label !text-[11px] text-[rgba(214,224,255,0.6)]">Listed</span>
-                  <p className="num mt-1 text-[22px] text-[rgba(214,224,255,0.6)] line-through">{rate?.headline ? naira(rate.headline) : '…'}</p>
+                  <span className="label !text-[11px] text-[rgba(214,224,255,0.6)]">Listed that week</span>
+                  <p className="num mt-1 text-[22px] text-[rgba(214,224,255,0.6)] line-through">
+                    {naira(week.lo)} to {naira(week.hi)}
+                  </p>
                 </div>
                 <div className="mt-5">
-                  <span className="label !text-[11px] text-[rgba(214,224,255,0.6)]">On the exchange</span>
-                  <p className="num mt-1 text-[40px] font-semibold leading-none tracking-[-0.02em] text-green">{rate?.street ? naira(rate.street) : '…'}</p>
+                  <span className="label !text-[11px] text-[rgba(214,224,255,0.6)]">He was paid</span>
+                  <p className="num mt-1 text-[40px] font-semibold leading-none tracking-[-0.02em] text-green">{naira(SALE.price)}</p>
+                  <p className="num mt-3 text-[13px] text-[rgba(214,224,255,0.72)]">
+                    {num((SALE.price / week.hi - 1) * 100, 1)}% to {num((SALE.price / week.lo - 1) * 100, 1)}% above the listed price.
+                  </p>
                 </div>
               </div>
             </div>
