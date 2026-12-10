@@ -4,6 +4,8 @@ Street Rate tells a Nigerian paid in USDC what the money is worth at the rate th
 
 **Try it: https://streetratehq.vercel.app** (no sign-up, nothing to connect)
 
+**Demo video (2:25): https://youtu.be/-3Lb-I-SrXc**
+
 Built for Long Tail, the Coingecko API hackathon on Solana (Consumer Apps track). New project: the first commit is from 10 Dec 2026.
 
 Most wallet apps and naira checkouts convert at the listed price. Street Rate converts at what a Nigerian exchange is quoting right now, shows both numbers, and says where each one came from.
@@ -137,6 +139,7 @@ The app never holds funds or keys.
 | The track asks for | Where |
 |---|---|
 | A link to your live app | https://streetratehq.vercel.app |
+| A demo video of up to 3 minutes | https://youtu.be/-3Lb-I-SrXc (2:25, recorded on the live product, AI-voice narration) |
 | Setup steps and an `.env.example` | "Run it locally" above; `.env.example` |
 | "How Coingecko API is used" | Section above |
 | "How Solana is used" | Section above |
