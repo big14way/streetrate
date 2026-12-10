@@ -177,9 +177,9 @@ export default function Hero() {
               [`On $${SAMPLE_USD}`, street && headline ? naira(SAMPLE_USD * (street - headline)) : '…'],
               ['Last 90 days', gapStats ? `${num(gapStats.min, 1)} to ${num(gapStats.max, 1)}%` : '…'],
             ].map(([k, v], i) => (
-              <div key={k} className={`pt-4 ${i ? 'border-l border-line pl-5' : ''}`}>
+              <div key={k} className={`pt-4 ${i ? 'border-l border-line pl-3 sm:pl-5' : ''}`}>
                 <dt className="label text-dim">{k}</dt>
-                <dd className="num mt-1 text-[24px] tracking-[-0.02em] text-ink">{v}</dd>
+                <dd className="num mt-1 text-[17px] tracking-[-0.02em] text-ink sm:text-[24px]">{v}</dd>
               </div>
             ))}
           </motion.dl>

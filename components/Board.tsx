@@ -56,9 +56,9 @@ export default function Board() {
                   ['Off by 2% or more', stats ? String(stats.wide) : '…'],
                   ['Widest today', stats ? `${stats.top.currency} ${pct(stats.top.gapPct)}` : '…'],
                 ].map(([k, v], i) => (
-                  <div key={k} className={`pr-6 ${i ? 'border-l border-line pl-6' : ''}`}>
+                  <div key={k} className={`pr-3 md:pr-6 ${i ? 'border-l border-line pl-3 md:pl-6' : ''}`}>
                     <dt className="label text-dim">{k}</dt>
-                    <dd className="num mt-1 whitespace-nowrap text-[30px] tracking-[-0.02em]">{v}</dd>
+                    <dd className="num mt-1 text-[19px] tracking-[-0.02em] sm:whitespace-nowrap md:text-[30px]">{v}</dd>
                   </div>
                 ))}
               </dl>

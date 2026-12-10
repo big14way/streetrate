@@ -38,6 +38,12 @@ body {
   color: var(--ink);
   font-family: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
   font-variation-settings: "wdth" 100;
+  overflow-x: clip;
+}
+
+/* Grid children may shrink below their content, so wide code and charts scroll inside their own box. */
+.grid > * {
+  min-width: 0;
 }
 
 /* Headlines run wide, small labels run condensed: the same family at two widths. */
