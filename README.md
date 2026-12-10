@@ -20,6 +20,8 @@ If you are paid in USDC or USDT in Nigeria, the naira figure a price feed gives 
 
 Over the last 90 days the gap ran from 1.4% to 9.6%, about 3.2% on a typical day, and it has been widening since mid-November. On a $500 payment that is about ₦62,000 today. Anyone who quotes a naira price for their work, or checks what their wallet is worth, using the listed price gets the wrong number.
 
+This is how the builder found it: in the week before 10 Dec 2026 he sold USDT on Bybit P2P at ₦1,421 per dollar, while the listed price that week stayed between ₦1,355 and ₦1,363.
+
 Both numbers are already in the Coingecko API. Street Rate puts them side by side and does the arithmetic.
 
 ## What it does
@@ -82,7 +84,7 @@ Without these the product has nothing to show: the headline number, the exchange
 
 Stated on the page next to each number:
 
-- Coingecko's data has one Nigerian exchange with a naira pair (Luno). Quidax's own public ticker is shown beside it as a second opinion. It is not used in the rate.
+- Coingecko's data has one Nigerian exchange with a naira pair (Luno). Quidax's public ticker and Bybit's P2P listings (the middle of the ten best offers to buy USDT) are shown beside it as second opinions. They are not used in the rate.
 - Coingecko has no per-exchange price history, so the exchange line on the 90-day chart is Quidax's daily close from its public API.
 
 ## Solana

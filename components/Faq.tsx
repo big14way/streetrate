@@ -14,7 +14,7 @@ export default function Faq() {
   const items = [
     {
       q: 'Where does the exchange rate come from?',
-      a: `From the Coingecko API’s exchange tickers: the price USDT last traded at against the naira on ${luno?.exchange ?? 'Luno'}, the one Nigerian exchange in Coingecko’s data with a naira pair. Quidax’s own public ticker is shown beside it as a second opinion and is not part of the rate.`,
+      a: `From the Coingecko API’s exchange tickers: the price USDT last traded at against the naira on ${luno?.exchange ?? 'Luno'}, the one Nigerian exchange in Coingecko’s data with a naira pair. Quidax and Bybit P2P are shown beside it from their own listings, as second opinions. They are not part of the rate.`,
     },
     {
       q: 'Why is the listed price different?',
