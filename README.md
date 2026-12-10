@@ -12,7 +12,7 @@ Most wallet apps and naira checkouts convert at the listed price. Street Rate co
 
 ## The problem
 
-If you are paid in USDC or USDT in Nigeria, the naira figure a price feed gives you is not what you get when you sell. The listed price sits close to the official exchange rate (₦1,375 on the same day). Nigerian exchanges trade dollar stablecoins at their own rate, and the two drift apart:
+If you are paid in USDC or USDT in Nigeria, the naira figure a price feed gives you is not what you get when you sell. Nigerian exchanges trade dollar stablecoins at their own rate, and it drifts away from the listed price:
 
 | 10 Dec 2026 | Naira per dollar |
 |---|---|
@@ -20,9 +20,9 @@ If you are paid in USDC or USDT in Nigeria, the naira figure a price feed gives 
 | Luno USDT/NGN, from Coingecko exchange tickers | 1,492 |
 | Gap | 9.1% |
 
-Over the last 90 days the gap ran from 1.4% to 9.6%, about 3.2% on a typical day, and it has been widening since mid-November. On a $500 payment that is about ₦62,000 today. Anyone who quotes a naira price for their work, or checks what their wallet is worth, using the listed price gets the wrong number.
+Over the 90 days to 10 Dec 2026 the gap ran from about 1.4% to about 9.5%, about 3.2% on a typical day, and it has been widening since mid-November (the page shows the live figures). On a $500 payment that is about ₦62,000 today. Anyone who quotes a naira price for their work, or checks what their wallet is worth, using the listed price gets the wrong number.
 
-This is how the builder found it: in the week before 10 Dec 2026 he sold USDT on Bybit P2P at ₦1,421 per dollar, while the listed price that week stayed between ₦1,355 and ₦1,363.
+This is how the builder found it: in the week before 10 Dec 2026 he sold USDT on Bybit P2P at ₦1,421 per dollar, while the listed price that week stayed between ₦1,355 and ₦1,363. The sale is his own account and there is no receipt in this repo; the listed price for that week can be checked at `/api/history?currency=NGN`.
 
 Both numbers are already in the Coingecko API. Street Rate puts them side by side and does the arithmetic.
 
@@ -63,7 +63,7 @@ curl -s "https://streetratehq.vercel.app/api/wallet?address=vines1vzrYbzLMRdu58o
 
 ## Run it locally
 
-Needs Node 20.9 or newer and a Coingecko API key.
+Needs Node 20.9 or newer and a Coingecko Pro API key (the hackathon's Analyst key works). The code calls `pro-api.coingecko.com`, so a free Demo key will not work. Without a key the page loads and every Coingecko route answers "COINGECKO_API_KEY is not set"; use the live site instead.
 
 ```sh
 git clone https://github.com/big14way/streetrate.git && cd streetrate
@@ -123,7 +123,7 @@ The app never holds funds or keys.
 | 24 currencies compared | Coingecko Pro API | `GET /api/world` on the live site; `data/local-exchanges.json` is the scan result |
 | 90 days of the gap | Coingecko market chart and Quidax daily closes | `GET /api/history?currency=NGN` |
 | Wallet read and pricing | Solana mainnet RPC and Coingecko onchain data | `GET /api/wallet?address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&currency=NGN` |
-| Payment check reads the real amount | Solana mainnet | The check was run against an existing mainnet transfer of 14.31 USDC to the example wallet ([transaction](https://solscan.io/tx/4Nffj4YCfYEa4DY6zZ6gGu19EHiKzTXriTMsVL6f29Fz7EewTZgtsfTBfbCvzs8cLZTNe4Ws89j15CpNztsC387q)), using one of its account keys as the reference: asking for 14.31 gives `enough: true`, asking for 19.31 gives `enough: false`. On 10 Dec 2026 this call returned it: `/api/payment?reference=9jrTvdU2Am3UmgSAX8EKS9wwrSufkWRbZzEukDogqpQg&recipient=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&amount=14.31` |
+| Payment check reads the real amount | Solana mainnet | The check was run against an existing mainnet transfer of 14.31 USDC to the example wallet ([Solana Explorer](https://explorer.solana.com/tx/4Nffj4YCfYEa4DY6zZ6gGu19EHiKzTXriTMsVL6f29Fz7EewTZgtsfTBfbCvzs8cLZTNe4Ws89j15CpNztsC387q), [Solscan](https://solscan.io/tx/4Nffj4YCfYEa4DY6zZ6gGu19EHiKzTXriTMsVL6f29Fz7EewTZgtsfTBfbCvzs8cLZTNe4Ws89j15CpNztsC387q)), using one of its account keys as the reference: asking for 14.31 gives `enough: true`, asking for 19.31 gives `enough: false`. On 10 Dec 2026 this call returned it: `/api/payment?reference=9jrTvdU2Am3UmgSAX8EKS9wwrSufkWRbZzEukDogqpQg&recipient=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg&amount=14.31` |
 
 ### Not done
 
@@ -141,7 +141,7 @@ The app never holds funds or keys.
 | "How Coingecko API is used" | Section above |
 | "How Solana is used" | Section above |
 | Two to four screenshots | Four, in this README (`docs/screenshots`) |
-| Coingecko data attributed wherever it is shown | Every panel that shows Coingecko data carries the line "Data by Coingecko API" with a link, and names the endpoint; numbers from elsewhere are labelled "not Coingecko" |
+| Coingecko data attributed wherever it is shown | The line "Data by Coingecko API", with a link, is in the hero, on the moving strip (tablet width and up), on each card, calculator, board and sources panel that shows Coingecko data, and in the footer; numbers from elsewhere are labelled "not Coingecko" |
 | Built during the hackathon | First commit 10 Dec 2026; nothing reused from an earlier project |
 | Coingecko data is a core part of the product | Both headline numbers, the currency board, the wallet prices and the listed history come from it |
 | Uses Solana | Reads wallets on mainnet, makes Solana Pay requests in USDC, checks payments on chain |
@@ -153,7 +153,8 @@ The app never holds funds or keys.
 - The exchange rate is a traded price. What you receive also depends on the exchange's fees and on how you cash out.
 - Tokens with no pool on Coingecko are left out of the wallet total, and the page says how many.
 - Solana reads use two public RPC endpoints with a retry. They are rate limited, so set `SOLANA_RPC_URL` to your own for heavy use.
-- Rate responses are cached for up to two minutes, so a figure can be that old.
+- Figures are cached. They are normally under two minutes old. After a quiet spell the first visitor can be shown one up to 30 minutes old while a fresh one loads, and two routes can briefly disagree by a fraction of a percent.
+- The Bybit P2P quote is slow to load, so it can be missing for the first minute after a quiet spell.
 
 ## Credits
 
