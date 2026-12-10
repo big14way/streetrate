@@ -124,9 +124,22 @@ export async function readWallet(owner: string): Promise<{ holdings: Holding[]; 
   return { holdings: holdings.filter((h) => (h.valueUsd ?? 0) >= 0.01), unpriced, totalUsd, dollarCoinsUsd }
 }
 
-// Has a transfer carrying this Solana Pay reference key landed yet?
-export async function findPayment(reference: string): Promise<{ signature: string; slot: number; failed: boolean } | null> {
-  const sigs = await rpc<{ signature: string; slot: number; err: unknown }[]>('getSignaturesForAddress', [reference, { limit: 1 }])
+type TokenBalance = { mint: string; owner?: string; uiTokenAmount: { uiAmount: number | null } }
+type ParsedTx = { meta: { err: unknown; preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[] } | null } | null
+
+export type Payment = { signature: string; failed: boolean; receivedUsdc: number; enough: boolean }
+
+// Looks for a transaction carrying this Solana Pay reference key, then reads it to see
+// how much USDC actually reached the recipient. "Paid" is only shown when the amount is right.
+export async function findPayment(reference: string, recipient: string, amountUsdc: number): Promise<Payment | null> {
+  const sigs = await rpc<{ signature: string; err: unknown }[]>('getSignaturesForAddress', [reference, { limit: 1 }])
   if (!sigs.length) return null
-  return { signature: sigs[0].signature, slot: sigs[0].slot, failed: sigs[0].err !== null }
+  const signature = sigs[0].signature
+  if (sigs[0].err !== null) return { signature, failed: true, receivedUsdc: 0, enough: false }
+  const tx = await rpc<ParsedTx>('getTransaction', [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 255, commitment: 'confirmed' }])
+  if (!tx?.meta) return null // seen but not yet readable; the page asks again
+  const sum = (list?: TokenBalance[]) =>
+    (list ?? []).filter((b) => b.mint === USDC && b.owner === recipient).reduce((t, b) => t + (b.uiTokenAmount.uiAmount ?? 0), 0)
+  const receivedUsdc = sum(tx.meta.postTokenBalances) - sum(tx.meta.preTokenBalances)
+  return { signature, failed: false, receivedUsdc, enough: receivedUsdc + 1e-6 >= amountUsdc }
 }

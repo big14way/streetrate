@@ -52,8 +52,14 @@ async function exchangeQuotes(currency: string): Promise<Quote[]> {
   const all = await Promise.all(
     exchanges.map(async (ex): Promise<Quote[]> => {
       try {
-        const d = await cg<{ tickers: Ticker[] }>(`/exchanges/${ex.id}/tickers?coin_ids=tether`, 60)
-        return d.tickers
+        // 100 tickers a page; large exchanges list USDT against more pairs than that.
+        const tickers: Ticker[] = []
+        for (let page = 1; page <= 4; page++) {
+          const d = await cg<{ tickers: Ticker[] }>(`/exchanges/${ex.id}/tickers?coin_ids=tether&page=${page}`, 60)
+          tickers.push(...d.tickers)
+          if (d.tickers.length < 100) break
+        }
+        return tickers
           .filter((t) => t.base === 'USDT' && t.target === currency && !t.is_stale && !t.is_anomaly && t.last > 0)
           .map((t) => ({
             exchange: t.market.name,
