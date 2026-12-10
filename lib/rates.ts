@@ -122,6 +122,11 @@ function weighted(quotes: Quote[]): number | null {
   return quotes.reduce((s, q) => s + q.price * q.volumeUsd, 0) / vol
 }
 
+// Finish loading the slow second-opinion quote; called after a response has been sent.
+export async function warmExtraQuotes(currency: string): Promise<void> {
+  if (currency.toUpperCase() === 'NGN') await bybitP2pQuote()
+}
+
 export async function rateFor(currency: string): Promise<RateView> {
   const cur = currency.toUpperCase()
   if (!map.currencies[cur]) throw new Error(`No local exchange quotes found for ${cur}`)
