@@ -5,6 +5,7 @@ import Ticker from '@/components/Ticker'
 import Tools from '@/components/Tools'
 import Calculator from '@/components/Calculator'
 import Board from '@/components/Board'
+import Sources from '@/components/Sources'
 import StreetRate from '@/components/StreetRate'
 
 export default function Home() {
@@ -12,11 +13,14 @@ export default function Home() {
     <DataProvider>
       <div id="top" />
       <Nav />
-      <Hero />
-      <Ticker />
-      <Tools />
-      <Calculator />
-      <Board />
+      <main>
+        <Hero />
+        <Ticker />
+        <Tools />
+        <Calculator />
+        <Board />
+        <Sources />
+      </main>
       {/* Sections not yet moved to the new design. */}
       <div className="bg-white">
         <StreetRate />
