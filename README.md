@@ -43,7 +43,7 @@ Both numbers are already in the Coingecko API. Street Rate puts them side by sid
 Needs Node 20.9 or newer and a Coingecko API key.
 
 ```sh
-git clone <this repo> && cd streetrate
+git clone https://github.com/big14way/streetrate.git && cd streetrate
 npm install
 cp .env.example .env      # then put your key in COINGECKO_API_KEY
 npm run dev               # http://localhost:3000
