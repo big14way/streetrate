@@ -2,7 +2,11 @@ Street Rate tells a Nigerian paid in USDC what the money is worth at the rate th
 
 # Street Rate
 
+**Try it: https://streetratehq.vercel.app** (no sign-up, nothing to connect)
+
 Built for Long Tail, the Coingecko API hackathon on Solana (Consumer Apps track).
+
+![The top of the page: the listed price and the exchange rate side by side](docs/screenshots/hero.jpg)
 
 ## The problem
 
@@ -20,11 +24,19 @@ Both numbers are already in the Coingecko API. Street Rate puts them side by sid
 
 ## What it does
 
-1. **Amount.** Type what you are being paid. You see the naira value at the listed price and at the exchange rate, and the difference.
+1. **Request.** Type a naira amount and your Solana address. You get a Solana Pay request (QR code and link) for the USDC that really comes to that much. The page watches Solana and shows "Paid" only after it has read the transaction and seen that amount of USDC arrive.
 2. **Wallet.** Paste a Solana address (nothing to connect or sign). It reads the balances on mainnet, prices every token, and shows the wallet in naira both ways. If a holding is a large share of its token's pool liquidity, it says so.
-3. **Ask for naira.** Type a naira amount and your address. You get a Solana Pay request (QR code and link) for the USDC that really comes to that much. The page watches Solana and shows "Paid" only after it has read the transaction and seen that amount of USDC arrive.
-4. **History.** Ninety days of the listed price against the exchange rate.
-5. **Other currencies.** The same comparison for the 24 currencies where Coingecko lists a USDT pair on a local exchange. On 10 Dec 2026 the rupee (+9.3%), naira (+9.1%), Argentine peso (+7.6%) and hryvnia (+5.0%) were well off the listed price; most others were within 2%.
+3. **History.** Ninety days of the listed price against the exchange rate.
+4. **Calculator.** Type what you are being paid and pick a currency. You see the value at the listed price, the value at the exchange rate, and the difference.
+5. **Currencies.** The same comparison for the 24 currencies where Coingecko lists a USDT pair on a local exchange. On 10 Dec 2026 the naira (+9.1%), rupee (+8.8%), Argentine peso (+7.8%) and hryvnia (+4.9%) were well off the listed price; most others were within 2%.
+6. **Sources.** The page prints live responses from its own endpoints and names the Coingecko endpoint behind each number.
+
+| | |
+|---|---|
+| ![Payment request and wallet check](docs/screenshots/tools.jpg) | ![Rate calculator](docs/screenshots/calculator.jpg) |
+| Request and wallet | Calculator |
+
+![The board of listed price against exchange rate for every currency](docs/screenshots/board.jpg)
 
 ## Run it
 
@@ -39,9 +51,11 @@ npm run dev               # http://localhost:3000
 
 Things to try:
 
-- Change the amount at the top.
-- Paste any Solana mainnet address into the wallet box, for example `vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg`.
-- Put your own address under "Ask for naira" and scan the QR code with a Solana wallet.
+- Press "Try an example wallet" in the wallet card, or paste any Solana mainnet address.
+- Put your own address in the request card, press "Make request" and scan the QR code with a Solana wallet.
+- Change the amount and the currency in the calculator.
+
+The same steps work on the live site.
 
 To rebuild the list of local exchanges from Coingecko's ticker data:
 
@@ -84,6 +98,11 @@ The app never holds funds or keys.
 - The naira rate rests on one exchange inside Coingecko's data. If Luno's quote is stale or missing, the page shows no exchange rate rather than guessing.
 - The exchange rate is a traded price. What you receive also depends on the exchange's fees and on how you cash out.
 - Tokens with no pool on Coingecko are left out of the wallet total, and the page says how many.
-- The default public Solana RPC is rate limited. Set `SOLANA_RPC_URL` to your own for heavy use.
+- Solana reads use two public RPC endpoints with a retry. They are rate limited, so set `SOLANA_RPC_URL` to your own for heavy use.
+- Rate responses are cached for up to two minutes, so a figure can be that old.
 
-Data by [Coingecko API](https://www.coingecko.com/en/api).
+## Credits
+
+- Data by [Coingecko API](https://www.coingecko.com/en/api).
+- Globe land outlines: Natural Earth (public domain), through the `world-atlas` package.
+- Fonts: Mona Sans and Martian Mono (SIL Open Font License). Icons: Lucide (ISC).
