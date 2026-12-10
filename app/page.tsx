@@ -8,6 +8,7 @@ import Board from '@/components/Board'
 import Sources from '@/components/Sources'
 import Trust from '@/components/Trust'
 import Faq from '@/components/Faq'
+import Closing from '@/components/Closing'
 import StreetRate from '@/components/StreetRate'
 
 export default function Home() {
@@ -29,6 +30,7 @@ export default function Home() {
       <div className="bg-white">
         <StreetRate />
       </div>
+      <Closing />
     </DataProvider>
   )
 }
